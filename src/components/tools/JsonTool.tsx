@@ -18,7 +18,11 @@ function getByteLength(value: string) {
   return new TextEncoder().encode(value).length;
 }
 
-export default function JsonTool() {
+type JsonToolProps = {
+  title?: string;
+};
+
+export default function JsonTool({ title = "JSON Formatter" }: JsonToolProps) {
   const [input, setInput] = useState(sampleJson);
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"format" | "minify">("format");
@@ -81,9 +85,17 @@ export default function JsonTool() {
     window.setTimeout(() => setCopied(false), 1200);
   }
 
+  const statusText = isProcessing ? "Processing" : error || "Valid JSON";
+  const statusClassName = error
+    ? "stats-status is-error"
+    : isProcessing
+      ? "stats-status"
+      : "stats-status is-valid";
+
   return (
     <div className="tool-panel json-tool-panel">
-      <div className="toolbar" aria-label="JSON controls">
+      <div className="toolbar json-toolbar" aria-label="JSON controls">
+        <h1 className="json-tool-title">{title}</h1>
         <div className="toolbar-group" aria-label="Output mode controls">
           <div className="segmented" aria-label="Output mode">
             <button
@@ -146,12 +158,13 @@ export default function JsonTool() {
         <div className="editor-field editor-field-input">
           <div className="editor-field-header">
             <span>Input</span>
-            <div className="stats" aria-label="Input stats and validation">
-              <span>{stats.lines} lines</span>
-              <span>{stats.bytes} bytes</span>
-              <span className={error ? "status status-pill is-error" : "status status-pill"}>
-                {isProcessing ? "Processing" : error || "Valid JSON"}
-              </span>
+            <div
+              className="stats"
+              aria-label={`${stats.lines} lines, ${stats.bytes} bytes, ${statusText}`}
+            >
+              <span className="stats-item">{stats.lines} lines</span>
+              <span className="stats-item">{stats.bytes} bytes</span>
+              <span className={`stats-item ${statusClassName}`}>{statusText}</span>
             </div>
           </div>
           <JsonEditor value={input} label="Input" wrap={wrapText} onChange={setInput} />

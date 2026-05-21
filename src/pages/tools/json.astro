@@ -12,13 +12,6 @@ const tool = getTool("json");
   description={tool?.metaDescription}
 >
   <section class="tool-page tool-page-editor">
-    <header class="tool-header">
-      <div>
-        <p class="eyebrow">{tool?.category}</p>
-        <h1>{tool?.title}</h1>
-      </div>
-    </header>
-
-    <JsonTool client:load />
+    <JsonTool title={tool?.title} client:load />
   </section>
 </AppLayout>

@@ -221,7 +221,7 @@ textarea {
 
 .main-panel {
   min-width: 0;
-  padding: 10px 8px 8px;
+  padding: 14px 12px 12px;
 }
 
 .page-heading,
@@ -231,9 +231,9 @@ textarea {
 
 .tool-page-editor {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 8px;
-  height: calc(100vh - 18px);
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  height: calc(100vh - 26px);
   min-height: 0;
   overflow: hidden;
 }
@@ -252,6 +252,11 @@ textarea {
 
 .tool-page-editor .tool-header {
   margin-bottom: 0;
+}
+
+.tool-page-editor .tool-header h1 {
+  font-size: 18px;
+  line-height: 1.1;
 }
 
 .eyebrow,
@@ -327,23 +332,64 @@ h1 {
 
 .json-tool-panel {
   grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
   min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   overflow: hidden;
-  padding: 8px;
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-height: 34px;
+}
+
+.json-toolbar {
+  flex-wrap: nowrap;
+}
+
+.json-tool-title {
+  flex: 0 0 auto;
+  margin: 0 6px 0 0;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.json-toolbar .segmented,
+.json-toolbar .field-inline,
+.json-toolbar .toggle {
+  height: 34px;
+  min-height: 34px;
+}
+
+.json-toolbar .segmented button {
+  min-height: 32px;
+  padding: 5px 12px;
+}
+
+.json-toolbar .field-inline {
+  padding: 3px 6px 3px 10px;
+}
+
+.json-toolbar .field-inline input {
+  min-height: 26px;
+}
+
+.json-toolbar .toggle {
+  padding: 7px 10px;
 }
 
 .toolbar-group {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -354,7 +400,7 @@ h1 {
 }
 
 .toolbar-group.toolbar-view {
-  margin-left: auto;
+  margin-left: 0;
 }
 
 .toolbar-group-label {
@@ -368,7 +414,8 @@ h1 {
 .segmented {
   display: inline-grid;
   grid-template-columns: repeat(2, minmax(104px, auto));
-  padding: 3px;
+  min-height: 36px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-alt);
@@ -391,7 +438,8 @@ h1 {
 }
 
 .segmented button {
-  padding: 7px 12px;
+  min-height: 34px;
+  padding: 6px 12px;
   background: transparent;
   color: var(--muted);
 }
@@ -496,7 +544,7 @@ h1 {
 .editor-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   min-height: 0;
   align-items: stretch;
 }
@@ -504,7 +552,7 @@ h1 {
 .editor-field {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   min-height: 0;
   align-content: start;
@@ -520,11 +568,12 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 32px;
+  min-height: 34px;
 }
 
 .editor-field-input .editor-field-header {
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 0;
 }
 
 .editor-field-output .editor-field-header {
@@ -665,29 +714,37 @@ h1 {
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-
-.stats span {
-  min-height: 28px;
-  padding: 6px 9px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #f8fafc;
+  align-items: center;
+  gap: 0;
   color: var(--muted);
   font-size: 12px;
   font-weight: 800;
 }
 
-.editor-field-header .stats {
-  margin-left: auto;
-  justify-content: flex-end;
-  gap: 6px;
+.stats-item {
+  display: inline-flex;
+  align-items: center;
 }
 
-.editor-field-header .stats span {
-  min-height: 28px;
-  padding: 6px 9px;
+.stats-item + .stats-item::before {
+  content: "\00b7";
+  margin: 0 8px;
+  color: var(--muted);
+}
+
+.editor-field-header .stats {
+  margin-left: 0;
+  justify-content: flex-end;
+}
+
+.editor-field-input .stats {
+  justify-content: flex-start;
+}
+
+.editor-field-input .stats::before {
+  content: "\00b7";
+  margin: 0 8px;
+  color: var(--muted);
 }
 
 .status {
@@ -701,15 +758,11 @@ h1 {
   color: var(--red);
 }
 
-.stats .status-pill {
-  border-color: rgb(15 118 110 / 30%);
-  background: rgb(15 118 110 / 8%);
+.stats-status.is-valid {
   color: var(--teal);
 }
 
-.stats .status-pill.is-error {
-  border-color: rgb(180 35 24 / 28%);
-  background: rgb(180 35 24 / 8%);
+.stats-status.is-error {
   color: var(--red);
 }
 
@@ -963,7 +1016,11 @@ h1 {
   }
 
   .main-panel {
-    padding: 10px 8px;
+    padding: 12px 10px;
+  }
+
+  .json-toolbar {
+    flex-wrap: wrap;
   }
 
   .editor-grid {

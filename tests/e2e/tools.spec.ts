@@ -14,6 +14,10 @@ function jsonEditorView(page: Page, label: "Input" | "Output"): Locator {
   return editorField(page, label).locator(".json-editor .cm-editor");
 }
 
+function inputStats(page: Page): Locator {
+  return page.locator(".editor-field-input .stats");
+}
+
 async function jsonEditorValue(page: Page, label: "Input" | "Output") {
   return editorField(page, label)
     .locator(".cm-line")
@@ -49,6 +53,10 @@ async function editorScrollMetrics(page: Page, label: "Input" | "Output") {
     }));
 }
 
+async function editorTop(page: Page, label: "Input" | "Output") {
+  return jsonEditorView(page, label).evaluate((editor) => editor.getBoundingClientRect().top);
+}
+
 async function pageVerticalOverflow(page: Page) {
   return page.evaluate(() => {
     const scrollHeight = Math.max(
@@ -57,6 +65,18 @@ async function pageVerticalOverflow(page: Page) {
     );
 
     return scrollHeight - window.innerHeight;
+  });
+}
+
+async function editorPageRightGutter(page: Page) {
+  return page.locator(".tool-page-editor").evaluate((element) => {
+    const mainPanel = element.closest(".main-panel");
+    if (!mainPanel) return Number.POSITIVE_INFINITY;
+
+    const pageBox = element.getBoundingClientRect();
+    const mainBox = mainPanel.getBoundingClientRect();
+
+    return mainBox.right - pageBox.right;
   });
 }
 
@@ -121,8 +141,10 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   await page.goto("/tools/json/");
   await expect(page.getByRole("heading", { name: "JSON Formatter" })).toBeVisible();
   await expect(page.getByText(/chars$/)).toHaveCount(0);
-  await expect(page.getByText(/\d+ lines$/)).toBeVisible();
-  await expect(page.getByText(/\d+ bytes$/)).toBeVisible();
+  await expect(inputStats(page).locator(".stats-item").nth(0)).toContainText(/\d+ lines/);
+  await expect(inputStats(page).locator(".stats-item").nth(1)).toContainText(/\d+ bytes/);
+  await expect(inputStats(page).locator(".stats-item").nth(2)).toContainText("Valid JSON");
+  await expect(inputStats(page).locator(".stats-status")).toHaveClass(/is-valid/);
 
   const inputArea = jsonInputEditor(page);
   const sortKeysToggle = page.getByLabel("Sort keys");
@@ -143,7 +165,7 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   await expect(jsonEditorView(page, "Output")).toHaveClass(/is-wrapped/);
 
   await replaceValue(inputArea, input);
-  await expect(page.getByText("Valid JSON", { exact: true })).toBeVisible();
+  await expect(inputStats(page)).toContainText("Valid JSON");
   await expect.poll(() => jsonEditorValue(page, "Output")).toContain('"unsafe": 9007199254740993');
 
   const formatted = await jsonEditorValue(page, "Output");
@@ -151,9 +173,11 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   expect(formatted).not.toContain("9007199254740992");
   expect(formatted).toContain('\n  "nested": [\n');
 
+  const editorTopBeforeMinify = await editorTop(page, "Input");
   await page.getByRole("button", { name: "Minify" }).click();
   await expect(page.getByLabel("Indent size")).toHaveCount(0);
   await expect.poll(() => jsonEditorValue(page, "Output")).toBe(input);
+  expect(Math.abs((await editorTop(page, "Input")) - editorTopBeforeMinify)).toBeLessThanOrEqual(1);
 
   await page.getByRole("button", { name: "Copy" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
@@ -162,9 +186,11 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   await sortKeysToggle.check();
   await expect.poll(() => jsonEditorValue(page, "Output")).toBe(sortedMinified);
 
+  const editorTopBeforeFormat = await editorTop(page, "Input");
   await page.getByRole("button", { name: "Format" }).click();
   await expect(page.getByLabel("Indent size")).toBeEnabled();
   await expect.poll(() => jsonEditorValue(page, "Output")).toMatch(/^\{\n  "nested": \[\n/m);
+  expect(Math.abs((await editorTop(page, "Input")) - editorTopBeforeFormat)).toBeLessThanOrEqual(1);
   const sortedFormatted = await jsonEditorValue(page, "Output");
   expect(sortedFormatted.indexOf('"nested"')).toBeLessThan(sortedFormatted.indexOf('"safe"'));
   expect(sortedFormatted.indexOf('"safe"')).toBeLessThan(sortedFormatted.indexOf('"unsafe"'));
@@ -173,14 +199,15 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   expect(sortedFormatted).not.toContain("9007199254740992");
 
   await replaceValue(inputArea, '{"value" 123}');
-  await expect(page.locator(".status.is-error")).toContainText("1 JSON issue");
+  await expect(inputStats(page).locator(".stats-status")).toHaveClass(/is-error/);
+  await expect(inputStats(page)).toContainText("1 JSON issue");
   await expect(page.locator(".json-editor .cm-lintRange-error").first()).toBeVisible();
   await expect(page.locator(".json-editor .cm-lint-marker-error").first()).toBeVisible();
   await expect(page.getByRole("region", { name: "JSON diagnostics" })).toHaveCount(0);
   await expect.poll(() => jsonEditorValue(page, "Output")).toBe("");
 
   await replaceValue(inputArea, '{foo: 1, "bar":,}');
-  await expect(page.locator(".status.is-error")).toContainText("6 JSON issues");
+  await expect(inputStats(page)).toContainText("6 JSON issues");
   await expect(page.locator(".json-editor .cm-lintRange-error")).toHaveCount(5);
 });
 
@@ -196,13 +223,14 @@ test("JSON page keeps long documents inside editor scroll areas", async ({ page 
     2
   );
 
-  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.setViewportSize({ width: 1728, height: 720 });
   await page.goto("/tools/json/");
 
   await pasteValue(page, jsonInputEditor(page), input);
-  await expect(page.getByText("Valid JSON", { exact: true })).toBeVisible();
+  await expect(inputStats(page)).toContainText("Valid JSON");
 
   await expect.poll(() => pageVerticalOverflow(page)).toBeLessThanOrEqual(1);
+  await expect.poll(() => editorPageRightGutter(page)).toBeLessThanOrEqual(16);
   await expect.poll(async () => {
     const metrics = await editorScrollMetrics(page, "Input");
     return metrics.scrollHeight - metrics.clientHeight;
