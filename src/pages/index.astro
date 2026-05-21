@@ -1,0 +1,21 @@
+---
+import AppLayout from "@/layouts/AppLayout.astro";
+import { tools } from "@/data/tools";
+---
+
+<AppLayout title="Dev Browser Tools">
+  <section class="page-heading">
+    <p class="eyebrow">Local Workbench</p>
+    <h1>Dev Tools</h1>
+  </section>
+
+  <section class="tool-grid" aria-label="Tools">
+    {tools.map((tool) => (
+      <a class:list={["tool-card", `is-${tool.accent}`]} href={tool.path}>
+        <span class="tool-category">{tool.category}</span>
+        <strong>{tool.title}</strong>
+        <span class="tool-card-action" aria-hidden="true">Open</span>
+      </a>
+    ))}
+  </section>
+</AppLayout>

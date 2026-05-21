@@ -1,0 +1,30 @@
+{
+  "name": "dev-browser-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:wasm": "mkdir -p public/wasm && zig build-exe src/wasm/json_tools.zig -target wasm32-freestanding -O ReleaseSmall -fno-entry -rdynamic --export-memory -femit-bin=public/wasm/json_tools.wasm",
+    "predev": "npm run build:wasm",
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1",
+    "prebuild": "npm run build:wasm",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1",
+    "test:wasm": "npm run build:wasm && node scripts/test-json-wasm.mjs",
+    "pretest:e2e": "npm run build:wasm",
+    "test:e2e": "playwright test",
+    "test": "npm run test:wasm && npm run test:e2e"
+  },
+  "dependencies": {
+    "@astrojs/react": "^5.0.5",
+    "astro": "^6.3.6",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@ziglang/cli": "^0.0.14",
+    "typescript": "^5.8.3"
+  }
+}

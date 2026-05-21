@@ -1,0 +1,55 @@
+---
+import "../styles/global.css";
+import { tools } from "@/data/tools";
+
+type Props = {
+  title?: string;
+  active?: string;
+  description?: string;
+};
+
+const {
+  title = "Dev Browser Tools",
+  active = "",
+  description = "Static local browser tools for daily development."
+} = Astro.props;
+
+const pageTitle =
+  title === "Dev Browser Tools" ? title : `${title} · Dev Browser Tools`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Dev Browser Tools home">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Dev Tools</span>
+        </a>
+
+        <nav class="tool-nav" aria-label="Tools">
+          {tools.map((tool) => (
+            <a
+              class:list={["nav-link", active === tool.slug && "is-active"]}
+              href={tool.path}
+            >
+              <span class:list={["nav-dot", `is-${tool.accent}`]} aria-hidden="true"></span>
+              <span>{tool.title}</span>
+            </a>
+          ))}
+        </nav>
+      </aside>
+
+      <main class="main-panel">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

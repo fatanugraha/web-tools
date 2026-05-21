@@ -1,0 +1,24 @@
+---
+import JsonTool from "@/components/tools/JsonTool";
+import { getTool } from "@/data/tools";
+import AppLayout from "@/layouts/AppLayout.astro";
+
+const tool = getTool("json");
+---
+
+<AppLayout
+  title={tool?.title}
+  active="json"
+  description={tool?.metaDescription}
+>
+  <section class="tool-page">
+    <header class="tool-header">
+      <div>
+        <p class="eyebrow">{tool?.category}</p>
+        <h1>{tool?.title}</h1>
+      </div>
+    </header>
+
+    <JsonTool client:load />
+  </section>
+</AppLayout>
