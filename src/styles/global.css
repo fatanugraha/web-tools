@@ -417,11 +417,6 @@ h1 {
   flex: 0 0 34px;
 }
 
-.json-sidebar-toggle {
-  border-color: transparent;
-  background: transparent;
-}
-
 .json-toolbar .segmented button {
   min-height: 32px;
   padding: 5px 12px;
@@ -535,6 +530,16 @@ h1 {
   border-color: var(--line);
   background: var(--surface);
   color: var(--ink);
+}
+
+.json-sidebar-toggle.icon-button {
+  border-color: transparent;
+  background: transparent;
+}
+
+.json-sidebar-toggle.icon-button:focus,
+.json-sidebar-toggle.icon-button:focus-visible {
+  outline: none;
 }
 
 .field-inline,
