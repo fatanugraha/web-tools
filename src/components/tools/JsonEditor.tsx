@@ -89,10 +89,11 @@ export default function JsonEditor({
             }
           }),
           EditorState.readOnly.of(readOnly),
-          EditorView.editable.of(!readOnly),
+          EditorView.editable.of(true),
           EditorView.contentAttributes.of({
             "aria-label": label,
-            "aria-multiline": "true"
+            "aria-multiline": "true",
+            "aria-readonly": String(readOnly)
           }),
           ...(readOnly
             ? []

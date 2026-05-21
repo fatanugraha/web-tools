@@ -1,5 +1,14 @@
-import { ArrowDownAZ, Check, Clipboard, Minimize2, WrapText } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowDownAZ,
+  Check,
+  Clipboard,
+  Download,
+  FileUp,
+  Menu,
+  Minimize2,
+  WrapText
+} from "lucide-react";
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import JsonEditor from "@/components/tools/JsonEditor";
 import { lintJson } from "@/lib/jsonLint";
 import { transformJsonWithWasm } from "@/lib/jsonWasm";
@@ -7,7 +16,7 @@ import { transformJsonWithWasm } from "@/lib/jsonWasm";
 const sampleJson = JSON.stringify(
   {
     project: "dev-browser-tools",
-    pages: ["json", "stock-average"],
+    pages: ["json"],
     staticOutput: true
   },
   null,
@@ -22,7 +31,26 @@ type JsonToolProps = {
   title?: string;
 };
 
+type SaveFilePicker = (options: {
+  suggestedName: string;
+  types: Array<{
+    description: string;
+    accept: Record<string, string[]>;
+  }>;
+}) => Promise<{
+  createWritable: () => Promise<{
+    write: (data: Blob) => Promise<void>;
+    close: () => Promise<void>;
+  }>;
+}>;
+
+type WindowWithSaveFilePicker = Window &
+  typeof globalThis & {
+    showSaveFilePicker?: SaveFilePicker;
+  };
+
 export default function JsonTool({ title = "JSON Formatter" }: JsonToolProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [input, setInput] = useState(sampleJson);
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"format" | "minify">("format");
@@ -85,16 +113,86 @@ export default function JsonTool({ title = "JSON Formatter" }: JsonToolProps) {
     window.setTimeout(() => setCopied(false), 1200);
   }
 
+  async function loadInputFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    if (!file) return;
+
+    try {
+      setInput(await file.text());
+    } catch {
+      setError("Unable to read file");
+    } finally {
+      event.currentTarget.value = "";
+    }
+  }
+
+  function downloadOutputBlob(blob: Blob, fileName: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  async function saveOutputFile() {
+    if (!output) return;
+
+    const defaultName = mode === "minify" ? "minified.json" : "formatted.json";
+    const blob = new Blob([output], { type: "application/json" });
+    const saveFilePicker = (window as WindowWithSaveFilePicker).showSaveFilePicker;
+
+    if (saveFilePicker) {
+      try {
+        const fileHandle = await saveFilePicker({
+          suggestedName: defaultName,
+          types: [
+            {
+              description: "JSON file",
+              accept: { "application/json": [".json"] }
+            }
+          ]
+        });
+        const writable = await fileHandle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return;
+      } catch (caught) {
+        if (caught instanceof DOMException && caught.name === "AbortError") return;
+      }
+    }
+
+    const fileName = window.prompt("Save output as", defaultName)?.trim();
+    if (!fileName) return;
+    downloadOutputBlob(blob, fileName);
+  }
+
   const statusText = isProcessing ? "Processing" : error || "Valid JSON";
   const statusClassName = error
     ? "stats-status is-error"
     : isProcessing
       ? "stats-status"
       : "stats-status is-valid";
+  const sharedEditorProps = {
+    wrap: wrapText
+  };
 
   return (
     <div className="tool-panel json-tool-panel">
       <div className="toolbar json-toolbar" aria-label="JSON controls">
+        <button
+          type="button"
+          className="icon-button json-sidebar-toggle"
+          title="Open sidebar"
+          aria-label="Open sidebar"
+          aria-expanded="false"
+          aria-controls="tool-navigation"
+          data-sidebar-toggle
+          data-sidebar-collapsed-label="Open sidebar"
+          data-sidebar-expanded-label="Close sidebar"
+        >
+          <Menu size={16} aria-hidden="true" />
+        </button>
         <h1 className="json-tool-title">{title}</h1>
         <div className="toolbar-group" aria-label="Output mode controls">
           <div className="segmented" aria-label="Output mode">
@@ -157,23 +255,56 @@ export default function JsonTool({ title = "JSON Formatter" }: JsonToolProps) {
       <div className="editor-grid">
         <div className="editor-field editor-field-input">
           <div className="editor-field-header">
-            <span>Input</span>
-            <div
-              className="stats"
-              aria-label={`${stats.lines} lines, ${stats.bytes} bytes, ${statusText}`}
-            >
-              <span className="stats-item">{stats.lines} lines</span>
-              <span className="stats-item">{stats.bytes} bytes</span>
-              <span className={`stats-item ${statusClassName}`}>{statusText}</span>
+            <div className="editor-header-main">
+              <span>Input</span>
+              <div
+                className="stats"
+                aria-label={`${stats.lines} lines, ${stats.bytes} bytes, ${statusText}`}
+              >
+                <span className="stats-item">{stats.lines} lines</span>
+                <span className="stats-item">{stats.bytes} bytes</span>
+                <span className={`stats-item ${statusClassName}`}>{statusText}</span>
+              </div>
+            </div>
+            <div className="editor-header-actions">
+              <input
+                ref={fileInputRef}
+                className="visually-hidden"
+                data-testid="json-file-input"
+                type="file"
+                accept=".json,application/json,text/json,text/plain"
+                onChange={loadInputFile}
+              />
+              <button
+                type="button"
+                className="ghost-button editor-action"
+                title="Open JSON file"
+                aria-label="Open JSON file"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <FileUp size={15} aria-hidden="true" />
+                Open
+              </button>
             </div>
           </div>
-          <JsonEditor value={input} label="Input" wrap={wrapText} onChange={setInput} />
+          <JsonEditor {...sharedEditorProps} value={input} label="Input" onChange={setInput} />
         </div>
 
         <div className="editor-field editor-field-output">
           <div className="editor-field-header">
             <span>Output</span>
             <div className="editor-header-actions">
+              <button
+                type="button"
+                className="ghost-button editor-action"
+                title="Save JSON output"
+                aria-label="Save JSON output"
+                disabled={!output}
+                onClick={saveOutputFile}
+              >
+                <Download size={15} aria-hidden="true" />
+                Save
+              </button>
               <button
                 type="button"
                 className="ghost-button editor-action"
@@ -189,7 +320,7 @@ export default function JsonTool({ title = "JSON Formatter" }: JsonToolProps) {
               </button>
             </div>
           </div>
-          <JsonEditor value={output} label="Output" wrap={wrapText} readOnly />
+          <JsonEditor {...sharedEditorProps} value={output} label="Output" readOnly />
         </div>
       </div>
 

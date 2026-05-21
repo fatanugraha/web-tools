@@ -16,6 +16,17 @@ const {
 
 const pageTitle =
   title === "Dev Browser Tools" ? title : `${title} · Dev Browser Tools`;
+const toolSections = tools.reduce<Array<{ title: string; tools: typeof tools }>>((sections, tool) => {
+  const existingSection = sections.find((section) => section.title === tool.section);
+
+  if (existingSection) {
+    existingSection.tools.push(tool);
+  } else {
+    sections.push({ title: tool.section, tools: [tool] });
+  }
+
+  return sections;
+}, []);
 ---
 
 <!doctype html>
@@ -47,18 +58,41 @@ const pageTitle =
           </button>
         </div>
 
+        <label class="sidebar-search">
+          <span>Search tools</span>
+          <input
+            type="search"
+            placeholder="Search tools"
+            autocomplete="off"
+            data-tool-search
+          />
+        </label>
+
         <nav class="tool-nav" id="tool-navigation" aria-label="Tools">
-          {tools.map((tool) => (
-            <a
-              class:list={["nav-link", active === tool.slug && "is-active"]}
-              href={tool.path}
-              aria-label={tool.title}
-              title={tool.title}
+          {toolSections.map((section) => (
+            <section
+              class="nav-section"
+              aria-labelledby={`nav-section-${section.title}`}
+              data-tool-section
+              data-tool-search-text={section.title.toLowerCase()}
             >
-              <span class:list={["nav-dot", `is-${tool.accent}`]} aria-hidden="true"></span>
-              <span class="nav-label">{tool.title}</span>
-            </a>
+              <h2 class="nav-section-title" id={`nav-section-${section.title}`}>{section.title.toLowerCase()}/</h2>
+              {section.tools.map((tool) => (
+                <a
+                  class:list={["nav-link", active === tool.slug && "is-active"]}
+                  href={tool.path}
+                  aria-label={tool.title}
+                  title={tool.title}
+                  data-tool-link
+                  data-tool-search-text={`${section.title} ${tool.title} ${tool.navLabel} ${tool.slug}`.toLowerCase()}
+                >
+                  <span class="nav-tree-branch" aria-hidden="true"></span>
+                  <span class="nav-label">{tool.navLabel}</span>
+                </a>
+              ))}
+            </section>
           ))}
+          <p class="nav-empty" data-tool-empty hidden>No tools found</p>
         </nav>
       </aside>
 
@@ -69,16 +103,77 @@ const pageTitle =
 
     <script is:inline>
       const shell = document.querySelector("[data-app-shell]");
-      const toggle = document.querySelector("[data-sidebar-toggle]");
+      const searchInput = document.querySelector("[data-tool-search]");
+      const emptyState = document.querySelector("[data-tool-empty]");
 
       function setSidebarCollapsed(isCollapsed) {
         shell?.classList.toggle("is-sidebar-collapsed", isCollapsed);
-        toggle?.setAttribute("aria-expanded", String(!isCollapsed));
-        toggle?.setAttribute("aria-label", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
+
+        document.querySelectorAll("[data-sidebar-toggle]").forEach((toggle) => {
+          const collapsedLabel =
+            toggle.getAttribute("data-sidebar-collapsed-label") ?? "Expand sidebar";
+          const expandedLabel =
+            toggle.getAttribute("data-sidebar-expanded-label") ?? "Collapse sidebar";
+          const label = isCollapsed ? collapsedLabel : expandedLabel;
+
+          toggle.setAttribute("aria-expanded", String(!isCollapsed));
+          toggle.setAttribute("aria-label", label);
+          if (toggle.hasAttribute("title")) toggle.setAttribute("title", label);
+        });
+
+        if (!isCollapsed && searchInput instanceof HTMLInputElement) {
+          window.setTimeout(() => searchInput.focus(), 0);
+        }
       }
 
-      toggle?.addEventListener("click", () => {
-        setSidebarCollapsed(!shell?.classList.contains("is-sidebar-collapsed"));
+      function filterTools(query) {
+        const normalizedQuery = query.trim().toLowerCase();
+        let visibleToolCount = 0;
+
+        document.querySelectorAll("[data-tool-section]").forEach((section) => {
+          const sectionMatches = (section.getAttribute("data-tool-search-text") ?? "").includes(
+            normalizedQuery
+          );
+          let sectionHasVisibleTool = false;
+
+          section.querySelectorAll("[data-tool-link]").forEach((link) => {
+            const toolMatches =
+              !normalizedQuery ||
+              sectionMatches ||
+              (link.getAttribute("data-tool-search-text") ?? "").includes(normalizedQuery);
+
+            link.hidden = !toolMatches;
+            if (toolMatches) {
+              sectionHasVisibleTool = true;
+              visibleToolCount += 1;
+            }
+          });
+
+          section.hidden = !sectionHasVisibleTool;
+        });
+
+        if (emptyState instanceof HTMLElement) emptyState.hidden = visibleToolCount > 0;
+      }
+
+      searchInput?.addEventListener("input", (event) => {
+        if (event.target instanceof HTMLInputElement) filterTools(event.target.value);
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        const toggle =
+          event.target.closest("[data-sidebar-toggle]");
+
+        if (toggle) {
+          setSidebarCollapsed(!shell?.classList.contains("is-sidebar-collapsed"));
+          return;
+        }
+
+        const clickedInsideSidebar = Boolean(event.target.closest(".sidebar"));
+        if (!clickedInsideSidebar && !shell?.classList.contains("is-sidebar-collapsed")) {
+          setSidebarCollapsed(true);
+        }
       });
     </script>
   </body>
