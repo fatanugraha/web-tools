@@ -1,5 +1,7 @@
-import { Check, Clipboard, Eraser, Minimize2, WrapText } from "lucide-react";
+import { ArrowDownAZ, Check, Clipboard, Eraser, Minimize2, WrapText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import JsonEditor from "@/components/tools/JsonEditor";
+import { lintJson } from "@/lib/jsonLint";
 import { transformJsonWithWasm } from "@/lib/jsonWasm";
 
 const sampleJson = JSON.stringify(
@@ -21,15 +23,28 @@ export default function JsonTool() {
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState<"format" | "minify">("format");
   const [indent, setIndent] = useState(2);
+  const [sortKeys, setSortKeys] = useState(false);
+  const [wrapText, setWrapText] = useState(true);
   const [error, setError] = useState("");
   const [isProcessing, setIsProcessing] = useState(true);
   const [copied, setCopied] = useState(false);
 
+  const diagnostics = useMemo(() => lintJson(input), [input]);
+
   useEffect(() => {
     let isCurrent = true;
 
+    if (diagnostics.length > 0) {
+      setOutput("");
+      setError(`${diagnostics.length} JSON ${diagnostics.length === 1 ? "issue" : "issues"}`);
+      setIsProcessing(false);
+      return () => {
+        isCurrent = false;
+      };
+    }
+
     setIsProcessing(true);
-    transformJsonWithWasm(input, { mode, indent })
+    transformJsonWithWasm(input, { mode, indent, sortKeys })
       .then((result) => {
         if (!isCurrent) return;
 
@@ -49,7 +64,7 @@ export default function JsonTool() {
     return () => {
       isCurrent = false;
     };
-  }, [input, indent, mode]);
+  }, [input, indent, mode, sortKeys, diagnostics]);
 
   const stats = useMemo(
     () => ({
@@ -68,7 +83,7 @@ export default function JsonTool() {
   }
 
   return (
-    <div className="tool-panel">
+    <div className="tool-panel json-tool-panel">
       <div className="toolbar" aria-label="JSON controls">
         <div className="segmented" aria-label="Output mode">
           <button
@@ -107,22 +122,38 @@ export default function JsonTool() {
           <Eraser size={16} aria-hidden="true" />
           Clear
         </button>
+
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={sortKeys}
+            onChange={(event) => setSortKeys(event.target.checked)}
+          />
+          <ArrowDownAZ size={16} aria-hidden="true" />
+          Sort keys
+        </label>
+
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={wrapText}
+            onChange={(event) => setWrapText(event.target.checked)}
+          />
+          <WrapText size={16} aria-hidden="true" />
+          Wrap
+        </label>
       </div>
 
       <div className="editor-grid">
-        <label className="editor-field">
+        <div className="editor-field">
           <span>Input</span>
-          <textarea
-            value={input}
-            spellCheck={false}
-            onChange={(event) => setInput(event.target.value)}
-          />
-        </label>
+          <JsonEditor value={input} label="Input" wrap={wrapText} onChange={setInput} />
+        </div>
 
-        <label className="editor-field">
+        <div className="editor-field">
           <span>Output</span>
-          <textarea value={output} readOnly spellCheck={false} />
-        </label>
+          <JsonEditor value={output} label="Output" wrap={wrapText} readOnly />
+        </div>
       </div>
 
       <footer className="tool-footer">
@@ -146,6 +177,7 @@ export default function JsonTool() {
           {copied ? "Copied" : "Copy"}
         </button>
       </footer>
+
     </div>
   );
 }

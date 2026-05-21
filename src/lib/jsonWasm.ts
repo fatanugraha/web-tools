@@ -8,12 +8,19 @@ type JsonWasmExports = {
   result_ptr(): number;
   result_len(): number;
   result_is_error(): number;
-  transform_json(inputPtr: number, inputLen: number, mode: number, indent: number): number;
+  transform_json(
+    inputPtr: number,
+    inputLen: number,
+    mode: number,
+    indent: number,
+    sortKeys: number
+  ): number;
 };
 
 export type JsonTransformOptions = {
   mode: JsonMode;
   indent: number;
+  sortKeys: boolean;
 };
 
 export type JsonTransformResult = {
@@ -68,7 +75,8 @@ export async function transformJsonWithWasm(
       inputPtr,
       inputBytes.length,
       options.mode === "minify" ? 1 : 0,
-      options.indent
+      options.indent,
+      options.sortKeys ? 1 : 0
     );
 
     const outputPtr = wasm.result_ptr();

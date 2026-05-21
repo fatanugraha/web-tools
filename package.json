@@ -17,7 +17,12 @@
   },
   "dependencies": {
     "@astrojs/react": "^5.0.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lint": "^6.9.6",
+    "@replit/codemirror-indentation-markers": "^6.5.3",
     "astro": "^6.3.6",
+    "codemirror": "^6.0.2",
+    "jsonc-parser": "^3.3.1",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

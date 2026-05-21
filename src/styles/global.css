@@ -1,16 +1,16 @@
 :root {
   color-scheme: light;
-  --bg: #f6f4ee;
-  --surface: #fffefa;
-  --surface-alt: #eeebe2;
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-alt: #eef2f7;
   --ink: #1b1f24;
-  --muted: #636a72;
-  --line: #d9d4c8;
+  --muted: #5e6878;
+  --line: #d8dee8;
   --teal: #0f766e;
   --amber: #b45f06;
   --blue: #2563eb;
   --red: #b42318;
-  --shadow: 0 16px 40px rgb(38 35 28 / 8%);
+  --shadow: 0 16px 36px rgb(17 24 39 / 7%);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
@@ -59,7 +59,7 @@ textarea {
 
 .app-shell {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -69,11 +69,11 @@ textarea {
   align-self: start;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 22px;
   min-height: 100vh;
-  padding: 24px;
+  padding: 20px;
   border-right: 1px solid var(--line);
-  background: #faf8f1;
+  background: #ffffff;
 }
 
 .brand {
@@ -112,6 +112,10 @@ textarea {
   font-weight: 700;
 }
 
+.nav-link span:last-child {
+  min-width: 0;
+}
+
 .nav-link:hover,
 .nav-link.is-active {
   border-color: var(--line);
@@ -141,12 +145,12 @@ textarea {
 
 .main-panel {
   min-width: 0;
-  padding: 42px;
+  padding: 24px 28px;
 }
 
 .page-heading,
 .tool-page {
-  width: min(1100px, 100%);
+  width: min(1500px, 100%);
 }
 
 .page-heading {
@@ -158,7 +162,7 @@ textarea {
   align-items: end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
 
 .eyebrow,
@@ -173,13 +177,14 @@ textarea {
 
 h1 {
   margin: 0;
-  font-size: clamp(32px, 6vw, 64px);
-  line-height: 0.95;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1;
   letter-spacing: 0;
 }
 
 .tool-header h1 {
-  font-size: clamp(30px, 4vw, 48px);
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.05;
 }
 
 .tool-grid {
@@ -223,19 +228,24 @@ h1 {
 
 .tool-panel {
   display: grid;
-  gap: 16px;
-  padding: 16px;
+  gap: 12px;
+  padding: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
+.json-tool-panel {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: calc(100vh - 124px);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .segmented {
@@ -284,7 +294,7 @@ h1 {
 
 .ghost-button:hover,
 .icon-button:hover {
-  background: #f5f1e7;
+  background: #eef2f7;
 }
 
 .primary-button {
@@ -356,13 +366,15 @@ h1 {
 .editor-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
+  min-height: 0;
 }
 
 .editor-field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
+  min-height: 0;
   color: var(--muted);
   font-size: 13px;
   font-weight: 800;
@@ -380,6 +392,87 @@ h1 {
   font-size: 13px;
   line-height: 1.55;
   tab-size: 2;
+}
+
+.editor-field textarea.is-wrapped {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.editor-field textarea.is-nowrap {
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.json-editor {
+  min-width: 0;
+  min-height: 0;
+}
+
+.json-editor .cm-editor {
+  min-height: 400px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.json-editor .cm-editor.cm-focused {
+  border-color: var(--blue);
+  outline: 3px solid rgb(37 99 235 / 14%);
+}
+
+.json-editor .cm-scroller {
+  min-height: 400px;
+  font-family:
+    "SFMono-Regular", Consolas, "Liberation Mono", ui-monospace, monospace;
+}
+
+.json-editor .cm-content {
+  min-height: 400px;
+  padding: 14px 0;
+}
+
+.json-tool-panel .json-editor .cm-editor {
+  height: clamp(430px, calc(100vh - 304px), 760px);
+  min-height: 430px;
+}
+
+.json-tool-panel .json-editor .cm-scroller,
+.json-tool-panel .json-editor .cm-content {
+  min-height: 430px;
+}
+
+.json-editor .cm-line {
+  padding: 0 14px;
+}
+
+.json-editor .cm-gutters {
+  border-right: 1px solid var(--line);
+  background: #f8fafc;
+  color: var(--muted);
+}
+
+.json-editor .cm-editor.is-readonly {
+  background: #fbfcfe;
+}
+
+.json-editor .cm-editor.is-readonly .cm-cursorLayer {
+  display: none;
+}
+
+.json-editor .cm-lintRange-error {
+  background-image: linear-gradient(45deg, transparent 65%, var(--red) 65%, var(--red) 80%, transparent 80%);
+  background-position: bottom;
+  background-repeat: repeat-x;
+  background-size: 6px 3px;
+}
+
+.json-editor .cm-lint-marker-error {
+  color: var(--red);
 }
 
 .editor-field textarea:focus,
@@ -408,7 +501,7 @@ h1 {
   padding: 6px 9px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #f7f4ed;
+  background: #f8fafc;
   color: var(--muted);
   font-size: 12px;
   font-weight: 800;
@@ -640,7 +733,7 @@ h1 {
   }
 
   .main-panel {
-    padding: 24px 14px;
+    padding: 20px 14px;
   }
 
   .editor-grid {
@@ -648,6 +741,26 @@ h1 {
   }
 
   .editor-field textarea {
+    min-height: 300px;
+  }
+
+  .json-editor .cm-editor,
+  .json-editor .cm-scroller,
+  .json-editor .cm-content {
+    min-height: 300px;
+  }
+
+  .json-tool-panel {
+    min-height: auto;
+  }
+
+  .json-tool-panel .json-editor .cm-editor {
+    height: auto;
+    min-height: 300px;
+  }
+
+  .json-tool-panel .json-editor .cm-scroller,
+  .json-tool-panel .json-editor .cm-content {
     min-height: 300px;
   }
 
@@ -698,6 +811,22 @@ h1 {
 
   .stock-row.is-heading {
     display: none;
+  }
+
+  .stock-row label {
+    gap: 6px;
+  }
+
+  .stock-row label span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: normal;
   }
 
   .stock-row .icon-button {
