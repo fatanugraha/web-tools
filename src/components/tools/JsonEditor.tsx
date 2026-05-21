@@ -1,7 +1,9 @@
+import { indentLess, indentSelection } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
+import { indentOnInput, indentUnit } from "@codemirror/language";
 import { type Diagnostic, forceLinting, lintGutter, linter } from "@codemirror/lint";
 import { Compartment, EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { EditorView, keymap } from "@codemirror/view";
 import { indentationMarkers } from "@replit/codemirror-indentation-markers";
 import { basicSetup } from "codemirror";
 import { useEffect, useRef } from "react";
@@ -72,6 +74,12 @@ export default function JsonEditor({
         extensions: [
           basicSetup,
           json(),
+          indentUnit.of("  "),
+          indentOnInput(),
+          keymap.of([
+            { key: "Tab", run: indentSelection },
+            { key: "Shift-Tab", run: indentLess }
+          ]),
           appearanceCompartmentRef.current.of(editorAppearance(wrap, readOnly)),
           indentationMarkers({
             markerType: "codeOnly",

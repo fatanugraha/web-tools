@@ -237,7 +237,7 @@ h1 {
 }
 
 .json-tool-panel {
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   min-height: calc(100vh - 124px);
 }
 
@@ -246,6 +246,32 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.toolbar-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.toolbar-group + .toolbar-group {
+  margin-left: 2px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.toolbar-group.toolbar-view {
+  margin-left: auto;
+}
+
+.toolbar-group-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 
 .segmented {
@@ -323,14 +349,27 @@ h1 {
   font-weight: 800;
 }
 
-.field-inline input {
-  width: 62px;
+.field-inline {
   min-height: 36px;
-  padding: 7px 8px;
+  padding: 4px 6px 4px 10px;
   border: 1px solid var(--line);
   border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.field-inline input {
+  width: 54px;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: #ffffff;
   color: var(--ink);
+}
+
+.field-inline.is-disabled {
+  opacity: 0.55;
 }
 
 .toggle {
@@ -368,16 +407,50 @@ h1 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   min-height: 0;
+  align-items: stretch;
 }
 
 .editor-field {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
   min-height: 0;
+  align-content: start;
   color: var(--muted);
   font-size: 13px;
   font-weight: 800;
+}
+
+.editor-field-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.editor-field-input .editor-field-header {
+  justify-content: flex-start;
+}
+
+.editor-field-output .editor-field-header {
+  justify-content: space-between;
+}
+
+.editor-header-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.editor-action {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 6px 10px;
 }
 
 .editor-field textarea {
@@ -407,9 +480,11 @@ h1 {
 .json-editor {
   min-width: 0;
   min-height: 0;
+  height: 100%;
 }
 
 .json-editor .cm-editor {
+  height: 100%;
   min-height: 400px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -426,6 +501,7 @@ h1 {
 }
 
 .json-editor .cm-scroller {
+  height: 100%;
   min-height: 400px;
   font-family:
     "SFMono-Regular", Consolas, "Liberation Mono", ui-monospace, monospace;
@@ -437,11 +513,15 @@ h1 {
 }
 
 .json-tool-panel .json-editor .cm-editor {
-  height: clamp(430px, calc(100vh - 304px), 760px);
+  height: 100%;
   min-height: 430px;
 }
 
-.json-tool-panel .json-editor .cm-scroller,
+.json-tool-panel .json-editor .cm-scroller {
+  height: 100%;
+  min-height: 430px;
+}
+
 .json-tool-panel .json-editor .cm-content {
   min-height: 430px;
 }
@@ -507,6 +587,16 @@ h1 {
   font-weight: 800;
 }
 
+.editor-field-header .stats {
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.editor-field-header .stats span {
+  min-height: 24px;
+  padding: 4px 8px;
+}
+
 .status {
   margin: 0;
   color: var(--teal);
@@ -515,6 +605,18 @@ h1 {
 }
 
 .status.is-error {
+  color: var(--red);
+}
+
+.stats .status-pill {
+  border-color: rgb(15 118 110 / 30%);
+  background: rgb(15 118 110 / 8%);
+  color: var(--teal);
+}
+
+.stats .status-pill.is-error {
+  border-color: rgb(180 35 24 / 28%);
+  background: rgb(180 35 24 / 8%);
   color: var(--red);
 }
 
@@ -784,9 +886,37 @@ h1 {
     grid-template-columns: 1fr 1fr;
   }
 
+  .toolbar-group {
+    width: 100%;
+  }
+
+  .toolbar-group .segmented {
+    width: auto;
+    flex: 1 1 220px;
+  }
+
+  .toolbar-group + .toolbar-group {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .toolbar-view {
+    margin-left: 0;
+  }
+
+  .toolbar-group-label {
+    flex: 0 0 48px;
+  }
+
   .ghost-button,
   .primary-button {
     flex: 1 1 auto;
+  }
+
+  .editor-action {
+    flex: 0 0 auto;
+    width: auto;
   }
 
   .tool-footer {

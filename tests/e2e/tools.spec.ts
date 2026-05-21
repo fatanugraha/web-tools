@@ -41,10 +41,27 @@ async function firstLineMetrics(page: Page, label: "Input" | "Output") {
 }
 
 async function replaceValue(locator: Locator, value: string) {
+  const isFormControl = await locator.evaluate(
+    (element) => element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+  );
+
+  if (isFormControl) {
+    await locator.fill(value);
+    return;
+  }
+
   await locator.click();
   await locator.press("ControlOrMeta+A");
   await locator.press("Backspace");
   await locator.type(value);
+}
+
+async function pasteValue(page: Page, locator: Locator, value: string) {
+  await locator.click();
+  await locator.press("ControlOrMeta+A");
+  await locator.press("Backspace");
+  await page.evaluate((text) => navigator.clipboard.writeText(text), value);
+  await locator.press("ControlOrMeta+V");
 }
 
 test("home page links to every tool", async ({ page }) => {
@@ -80,6 +97,7 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
 
   await expect(sortKeysToggle).not.toBeChecked();
   await expect(wrapToggle).toBeChecked();
+  await expect(page.getByLabel("Indent size")).toBeEnabled();
   await expect(jsonEditorView(page, "Input")).toHaveClass(/is-wrapped/);
   await expect(jsonEditorView(page, "Output")).toHaveClass(/is-wrapped/);
 
@@ -92,7 +110,7 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   await expect(jsonEditorView(page, "Output")).toHaveClass(/is-wrapped/);
 
   await replaceValue(inputArea, input);
-  await expect(page.getByText("Valid JSON · Zig WASM")).toBeVisible();
+  await expect(page.getByText("Valid JSON", { exact: true })).toBeVisible();
   await expect.poll(() => jsonEditorValue(page, "Output")).toContain('"unsafe": 9007199254740993');
 
   const formatted = await jsonEditorValue(page, "Output");
@@ -101,6 +119,7 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   expect(formatted).toContain('\n  "nested": [\n');
 
   await page.getByRole("button", { name: "Minify" }).click();
+  await expect(page.getByLabel("Indent size")).toHaveCount(0);
   await expect.poll(() => jsonEditorValue(page, "Output")).toBe(input);
 
   await page.getByRole("button", { name: "Copy" }).click();
@@ -111,6 +130,7 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   await expect.poll(() => jsonEditorValue(page, "Output")).toBe(sortedMinified);
 
   await page.getByRole("button", { name: "Format" }).click();
+  await expect(page.getByLabel("Indent size")).toBeEnabled();
   await expect.poll(() => jsonEditorValue(page, "Output")).toMatch(/^\{\n  "nested": \[\n/m);
   const sortedFormatted = await jsonEditorValue(page, "Output");
   expect(sortedFormatted.indexOf('"nested"')).toBeLessThan(sortedFormatted.indexOf('"safe"'));
@@ -180,6 +200,22 @@ test("JSON word wrap changes actual editor layout for input and output", async (
   expect(outputMetrics.scrollWidth).toBeGreaterThan(outputMetrics.clientWidth + 40);
   expect(inputMetrics.contentClass).not.toContain("cm-lineWrapping");
   expect(outputMetrics.contentClass).not.toContain("cm-lineWrapping");
+});
+
+test("JSON editor tab reindents selected lines by JSON hierarchy", async ({ page }) => {
+  const messy = `{\n"outer": {\n"value": true\n}\n}`;
+  const expected = `{\n  "outer": {\n    "value": true\n  }\n}`;
+
+  await page.goto("/tools/json/");
+
+  const inputArea = jsonInputEditor(page);
+  await pasteValue(page, inputArea, messy);
+  await expect.poll(() => jsonEditorValue(page, "Input")).toBe(messy);
+
+  await inputArea.press("ControlOrMeta+A");
+  await inputArea.press("Tab");
+
+  await expect.poll(() => jsonEditorValue(page, "Input")).toBe(expected);
 });
 
 test("stock average calculator updates weighted totals across buys", async ({ page }) => {

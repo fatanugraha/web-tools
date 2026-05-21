@@ -1,4 +1,4 @@
-import { ArrowDownAZ, Check, Clipboard, Eraser, Minimize2, WrapText } from "lucide-react";
+import { ArrowDownAZ, Check, Clipboard, Minimize2, WrapText } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import JsonEditor from "@/components/tools/JsonEditor";
 import { lintJson } from "@/lib/jsonLint";
@@ -85,98 +85,103 @@ export default function JsonTool() {
   return (
     <div className="tool-panel json-tool-panel">
       <div className="toolbar" aria-label="JSON controls">
-        <div className="segmented" aria-label="Output mode">
-          <button
-            type="button"
-            className={mode === "format" ? "is-selected" : ""}
-            aria-pressed={mode === "format"}
-            onClick={() => setMode("format")}
-          >
-            <WrapText size={16} aria-hidden="true" />
-            Format
-          </button>
-          <button
-            type="button"
-            className={mode === "minify" ? "is-selected" : ""}
-            aria-pressed={mode === "minify"}
-            onClick={() => setMode("minify")}
-          >
-            <Minimize2 size={16} aria-hidden="true" />
-            Minify
-          </button>
+        <div className="toolbar-group" aria-label="Output mode controls">
+          <span className="toolbar-group-label">Mode</span>
+          <div className="segmented" aria-label="Output mode">
+            <button
+              type="button"
+              className={mode === "format" ? "is-selected" : ""}
+              aria-pressed={mode === "format"}
+              onClick={() => setMode("format")}
+            >
+              <WrapText size={16} aria-hidden="true" />
+              Format
+            </button>
+            <button
+              type="button"
+              className={mode === "minify" ? "is-selected" : ""}
+              aria-pressed={mode === "minify"}
+              onClick={() => setMode("minify")}
+            >
+              <Minimize2 size={16} aria-hidden="true" />
+              Minify
+            </button>
+          </div>
+          {mode === "format" && (
+            <label className="field-inline">
+              <span>Indent</span>
+              <input
+                aria-label="Indent size"
+                type="number"
+                min="0"
+                max="8"
+                value={indent}
+                onChange={(event) => setIndent(Number(event.target.value))}
+              />
+            </label>
+          )}
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={sortKeys}
+              onChange={(event) => setSortKeys(event.target.checked)}
+            />
+            <ArrowDownAZ size={16} aria-hidden="true" />
+            Sort keys
+          </label>
         </div>
 
-        <label className="field-inline">
-          <span>Indent</span>
-          <input
-            aria-label="Indent size"
-            type="number"
-            min="0"
-            max="8"
-            value={indent}
-            onChange={(event) => setIndent(Number(event.target.value))}
-          />
-        </label>
-
-        <button type="button" className="ghost-button" onClick={() => setInput("")}>
-          <Eraser size={16} aria-hidden="true" />
-          Clear
-        </button>
-
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={sortKeys}
-            onChange={(event) => setSortKeys(event.target.checked)}
-          />
-          <ArrowDownAZ size={16} aria-hidden="true" />
-          Sort keys
-        </label>
-
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={wrapText}
-            onChange={(event) => setWrapText(event.target.checked)}
-          />
-          <WrapText size={16} aria-hidden="true" />
-          Wrap
-        </label>
+        <div className="toolbar-group toolbar-view" aria-label="Editor view controls">
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={wrapText}
+              onChange={(event) => setWrapText(event.target.checked)}
+            />
+            <WrapText size={16} aria-hidden="true" />
+            Wrap
+          </label>
+        </div>
       </div>
 
       <div className="editor-grid">
-        <div className="editor-field">
-          <span>Input</span>
+        <div className="editor-field editor-field-input">
+          <div className="editor-field-header">
+            <span>Input</span>
+            <div className="stats" aria-label="Input stats and validation">
+              <span>{stats.chars} chars</span>
+              <span>{stats.lines} lines</span>
+              <span>{stats.bytes} bytes</span>
+              <span className={error ? "status status-pill is-error" : "status status-pill"}>
+                {isProcessing ? "Processing" : error || "Valid JSON"}
+              </span>
+            </div>
+          </div>
           <JsonEditor value={input} label="Input" wrap={wrapText} onChange={setInput} />
         </div>
 
-        <div className="editor-field">
-          <span>Output</span>
+        <div className="editor-field editor-field-output">
+          <div className="editor-field-header">
+            <span>Output</span>
+            <div className="editor-header-actions">
+              <button
+                type="button"
+                className="ghost-button editor-action"
+                disabled={!output}
+                onClick={copyOutput}
+              >
+                {copied ? (
+                  <Check size={16} aria-hidden="true" />
+                ) : (
+                  <Clipboard size={16} aria-hidden="true" />
+                )}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
           <JsonEditor value={output} label="Output" wrap={wrapText} readOnly />
         </div>
       </div>
-
-      <footer className="tool-footer">
-        <div className="stats" aria-label="Input stats">
-          <span>{stats.chars} chars</span>
-          <span>{stats.lines} lines</span>
-          <span>{stats.bytes} bytes</span>
-        </div>
-
-        <p className={error ? "status is-error" : "status"}>
-          {isProcessing ? "Processing" : error || "Valid JSON · Zig WASM"}
-        </p>
-
-        <button
-          type="button"
-          className="primary-button"
-          disabled={!output}
-          onClick={copyOutput}
-        >
-          {copied ? <Check size={16} aria-hidden="true" /> : <Clipboard size={16} aria-hidden="true" />}
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </footer>
 
     </div>
   );
