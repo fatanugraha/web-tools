@@ -17,6 +17,8 @@
   --gutter-bg: #f8fafc;
   --active-line-bg: #eef8ff;
   --active-line-gutter-bg: #e6f1fa;
+  --editor-cursor: #0f172a;
+  --editor-selection: rgb(37 99 235 / 18%);
   --syntax-key: #9b1c1c;
   --syntax-string: #b42318;
   --syntax-number: #1d4ed8;
@@ -48,6 +50,8 @@
   --gutter-bg: #111821;
   --active-line-bg: #1c2631;
   --active-line-gutter-bg: #22303d;
+  --editor-cursor: #f8fafc;
+  --editor-selection: rgb(96 165 250 / 28%);
   --syntax-key: #f4d08f;
   --syntax-string: #7dd3fc;
   --syntax-number: #c4b5fd;
@@ -373,7 +377,7 @@ h1 {
 
 .json-tool-panel {
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 10px;
+  gap: 16px;
   min-height: 0;
   padding: 0;
   border: 0;
@@ -773,6 +777,17 @@ h1 {
 .json-editor .cm-activeLineGutter {
   background: var(--active-line-gutter-bg);
   color: var(--ink);
+}
+
+.json-editor .cm-cursor,
+.json-editor .cm-dropCursor {
+  border-left-color: var(--editor-cursor);
+}
+
+.json-editor .cm-selectionBackground,
+.json-editor .cm-focused .cm-selectionBackground,
+.json-editor .cm-content ::selection {
+  background-color: var(--editor-selection);
 }
 
 .json-editor .cm-editor.is-readonly {
