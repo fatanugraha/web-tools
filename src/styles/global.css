@@ -417,6 +417,11 @@ h1 {
   flex: 0 0 34px;
 }
 
+.json-sidebar-toggle {
+  border-color: transparent;
+  background: transparent;
+}
+
 .json-toolbar .segmented button {
   min-height: 32px;
   padding: 5px 12px;
