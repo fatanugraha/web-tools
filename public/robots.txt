@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /web-tools/
+
+Sitemap: https://fatanugraha.github.io/web-tools/sitemap.xml

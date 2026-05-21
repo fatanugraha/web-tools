@@ -6,16 +6,19 @@ type Props = {
   title?: string;
   active?: string;
   description?: string;
+  canonicalPath?: string;
 };
 
 const {
   title = "Dev Browser Tools",
   active = "",
-  description = "Static local browser tools for daily development."
+  description = "Static local browser tools for daily development.",
+  canonicalPath = "/web-tools/"
 } = Astro.props;
 
 const pageTitle =
   title === "Dev Browser Tools" ? title : `${title} · Dev Browser Tools`;
+const canonicalUrl = new URL(canonicalPath, "https://fatanugraha.github.io").toString();
 const toolSections = tools.reduce<Array<{ title: string; tools: typeof tools }>>((sections, tool) => {
   const existingSection = sections.find((section) => section.title === tool.section);
 
@@ -35,6 +38,11 @@ const toolSections = tools.reduce<Array<{ title: string; tools: typeof tools }>>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
     <script is:inline>
       try {
         const storedTheme = localStorage.getItem("web-tools-theme");

@@ -124,6 +124,14 @@ test("home page links to every tool", async ({ page }) => {
   await page.goto("/web-tools/json/");
 
   await expect(page.getByRole("heading", { name: "JSON Formatter" })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://fatanugraha.github.io/web-tools/json/"
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    "https://fatanugraha.github.io/web-tools/json/"
+  );
   await expect(page.locator(".app-shell")).toHaveClass(/is-sidebar-collapsed/);
   await expect.poll(() => mainPanelLeft(page)).toBe(0);
   await expect.poll(async () => (await sidebarBox(page)).right).toBeLessThanOrEqual(0);
@@ -167,6 +175,26 @@ test("home page links to every tool", async ({ page }) => {
 
   await expect(page.getByRole("link", { name: /URL Codec/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Timestamp Converter/ })).toHaveCount(0);
+});
+
+test("SEO discovery files list the project pages", async ({ request }) => {
+  const sitemap = await request.get("/web-tools/sitemap.xml");
+  await expect(sitemap).toBeOK();
+  await expect(await sitemap.text()).toContain(
+    "<loc>https://fatanugraha.github.io/web-tools/json/</loc>"
+  );
+
+  const robots = await request.get("/web-tools/robots.txt");
+  await expect(robots).toBeOK();
+  await expect(await robots.text()).toContain(
+    "Sitemap: https://fatanugraha.github.io/web-tools/sitemap.xml"
+  );
+
+  const googleVerification = await request.get("/web-tools/google52e95e8069f69cb6.html");
+  await expect(googleVerification).toBeOK();
+  await expect(await googleVerification.text()).toBe(
+    "google-site-verification: google52e95e8069f69cb6.html"
+  );
 });
 
 test("theme switcher persists light and dark mode", async ({ page }) => {

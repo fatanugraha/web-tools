@@ -10,6 +10,7 @@ const tool = getTool("json");
   title={tool?.title}
   active="json"
   description={tool?.metaDescription}
+  canonicalPath={tool?.path}
 >
   <section class="tool-page tool-page-editor">
     <JsonTool title={tool?.title} client:load />
