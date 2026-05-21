@@ -14,7 +14,7 @@ export const tools: Tool[] = [
     slug: "json",
     title: "JSON Formatter",
     navLabel: "formatter",
-    path: "/tools/json/",
+    path: "/web-tools/json/",
     category: "Text",
     section: "JSON",
     accent: "teal",

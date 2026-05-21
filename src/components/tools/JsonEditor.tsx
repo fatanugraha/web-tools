@@ -1,9 +1,10 @@
 import { indentLess, indentSelection } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
-import { indentOnInput, indentUnit } from "@codemirror/language";
+import { HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { type Diagnostic, forceLinting, lintGutter, linter } from "@codemirror/lint";
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
+import { tags } from "@lezer/highlight";
 import { indentationMarkers } from "@replit/codemirror-indentation-markers";
 import { basicSetup } from "codemirror";
 import { useEffect, useRef } from "react";
@@ -16,6 +17,14 @@ type JsonEditorProps = {
   readOnly?: boolean;
   onChange?: (value: string) => void;
 };
+
+const jsonHighlightStyle = HighlightStyle.define([
+  { tag: tags.propertyName, color: "var(--syntax-key)" },
+  { tag: tags.string, color: "var(--syntax-string)" },
+  { tag: tags.number, color: "var(--syntax-number)" },
+  { tag: [tags.bool, tags.null], color: "var(--syntax-literal)", fontWeight: "600" },
+  { tag: [tags.punctuation, tags.brace, tags.squareBracket], color: "var(--syntax-punctuation)" }
+]);
 
 function jsonDiagnostics(view: EditorView): Diagnostic[] {
   const documentText = view.state.doc.toString();
@@ -74,6 +83,7 @@ export default function JsonEditor({
         extensions: [
           basicSetup,
           json(),
+          syntaxHighlighting(jsonHighlightStyle),
           indentUnit.of("  "),
           indentOnInput(),
           keymap.of([

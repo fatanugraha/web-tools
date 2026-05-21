@@ -18,7 +18,7 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run dev -- --port 4321",
-    url: "http://127.0.0.1:4321/tools/",
+    url: "http://127.0.0.1:4321/web-tools/",
     reuseExistingServer: true,
     timeout: 120_000
   },

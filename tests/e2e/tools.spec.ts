@@ -121,7 +121,7 @@ async function pasteValue(page: Page, locator: Locator, value: string) {
 }
 
 test("home page links to every tool", async ({ page }) => {
-  await page.goto("/tools/json/");
+  await page.goto("/web-tools/json/");
 
   await expect(page.getByRole("heading", { name: "JSON Formatter" })).toBeVisible();
   await expect(page.locator(".app-shell")).toHaveClass(/is-sidebar-collapsed/);
@@ -161,12 +161,36 @@ test("home page links to every tool", async ({ page }) => {
 
   await expect(page.getByRole("link", { name: "JSON Formatter", exact: true })).toHaveAttribute(
     "href",
-    "/tools/json/"
+    "/web-tools/json/"
   );
   await expect(page.getByRole("link", { name: "Stock Average Price", exact: true })).toHaveCount(0);
 
   await expect(page.getByRole("link", { name: /URL Codec/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Timestamp Converter/ })).toHaveCount(0);
+});
+
+test("theme switcher persists light and dark mode", async ({ page }) => {
+  await page.goto("/web-tools/json/");
+  await expect.poll(() => jsonEditorValue(page, "Output")).toContain('"project"');
+
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "light");
+
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("web-tools-theme")))
+    .toBe("dark");
+
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("web-tools-theme")))
+    .toBe("light");
 });
 
 test("JSON tool formats and minifies with Zig WASM while preserving large number text", async ({
@@ -176,7 +200,7 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   const input = `{"safe":9007199254740991,"unsafe":${largeInteger},"nested":[{"b":null,"a":true}]}`;
   const sortedMinified = `{"nested":[{"a":true,"b":null}],"safe":9007199254740991,"unsafe":${largeInteger}}`;
 
-  await page.goto("/tools/json/");
+  await page.goto("/web-tools/json/");
   await expect(page.getByRole("heading", { name: "JSON Formatter" })).toBeVisible();
   await expect(page.locator(".app-shell")).toHaveClass(/is-sidebar-collapsed/);
 
@@ -275,7 +299,7 @@ test("JSON page keeps long documents inside editor scroll areas", async ({ page 
   );
 
   await page.setViewportSize({ width: 1728, height: 720 });
-  await page.goto("/tools/json/");
+  await page.goto("/web-tools/json/");
 
   await pasteValue(page, jsonInputEditor(page), input);
   await expect(inputStats(page)).toContainText("Valid JSON");
@@ -295,7 +319,7 @@ test("JSON page keeps long documents inside editor scroll areas", async ({ page 
 test("JSON tool loads input from a file and saves readonly output", async ({ page }) => {
   const fileInput = `{"uploaded":true,"unsafe":9007199254740993}`;
 
-  await page.goto("/tools/json/");
+  await page.goto("/web-tools/json/");
   await expect.poll(() => jsonEditorValue(page, "Output")).toContain('"project"');
 
   await expect(page.getByRole("button", { name: "Open JSON file" })).toHaveAttribute(
@@ -375,7 +399,7 @@ test("JSON word wrap changes actual editor layout for input and output", async (
   const input = `{"long":"${longValue}"}`;
 
   await page.setViewportSize({ width: 1000, height: 720 });
-  await page.goto("/tools/json/");
+  await page.goto("/web-tools/json/");
 
   await replaceValue(jsonInputEditor(page), input);
   await expect.poll(() => jsonEditorValue(page, "Output")).toContain(longValue);
@@ -425,7 +449,7 @@ test("JSON editor tab reindents selected lines by JSON hierarchy", async ({ page
   const messy = `{\n"outer": {\n"value": true\n}\n}`;
   const expected = `{\n  "outer": {\n    "value": true\n  }\n}`;
 
-  await page.goto("/tools/json/");
+  await page.goto("/web-tools/json/");
 
   const inputArea = jsonInputEditor(page);
   await pasteValue(page, inputArea, messy);

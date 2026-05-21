@@ -10,10 +10,51 @@
   --amber: #b45f06;
   --blue: #2563eb;
   --red: #b42318;
+  --input-bg: #f8fafc;
+  --hover: #eef2f7;
+  --editor-bg: #ffffff;
+  --editor-readonly-bg: #fbfcfe;
+  --gutter-bg: #f8fafc;
+  --active-line-bg: #eef8ff;
+  --active-line-gutter-bg: #e6f1fa;
+  --syntax-key: #9b1c1c;
+  --syntax-string: #b42318;
+  --syntax-number: #1d4ed8;
+  --syntax-literal: #4f46e5;
+  --syntax-punctuation: #263445;
+  --focus-ring: rgb(37 99 235 / 14%);
   --shadow: 0 16px 36px rgb(17 24 39 / 7%);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f141b;
+  --surface: #171c23;
+  --surface-alt: #222936;
+  --ink: #e7edf6;
+  --muted: #a3adbc;
+  --line: #333d4c;
+  --teal: #5eead4;
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+  --red: #fb7185;
+  --input-bg: #111821;
+  --hover: #263040;
+  --editor-bg: #101720;
+  --editor-readonly-bg: #121922;
+  --gutter-bg: #111821;
+  --active-line-bg: #1c2631;
+  --active-line-gutter-bg: #22303d;
+  --syntax-key: #f4d08f;
+  --syntax-string: #7dd3fc;
+  --syntax-number: #c4b5fd;
+  --syntax-literal: #86efac;
+  --syntax-punctuation: #cbd5e1;
+  --focus-ring: rgb(96 165 250 / 22%);
+  --shadow: 0 18px 40px rgb(0 0 0 / 28%);
 }
 
 * {
@@ -78,7 +119,7 @@ textarea {
   min-height: 100vh;
   padding: 20px;
   border-right: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: 18px 0 36px rgb(17 24 39 / 10%);
   overflow: hidden;
   transform: translateX(0);
@@ -102,14 +143,14 @@ textarea {
   padding: 7px 9px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: #f8fafc;
+  background: var(--input-bg);
   color: var(--ink);
   font-size: 13px;
 }
 
 .sidebar-search input:focus {
   border-color: var(--blue);
-  outline: 3px solid rgb(37 99 235 / 14%);
+  outline: 3px solid var(--focus-ring);
 }
 
 .brand {
@@ -154,7 +195,7 @@ textarea {
 }
 
 .sidebar-toggle:hover {
-  background: #eef2f7;
+  background: var(--hover);
 }
 
 .sidebar-toggle-icon::before {
@@ -364,12 +405,14 @@ h1 {
 .json-toolbar .segmented,
 .json-toolbar .field-inline,
 .json-toolbar .toggle,
-.json-toolbar .json-sidebar-toggle {
+.json-toolbar .json-sidebar-toggle,
+.json-toolbar .theme-toggle {
   height: 34px;
   min-height: 34px;
 }
 
-.json-sidebar-toggle {
+.json-sidebar-toggle,
+.theme-toggle {
   width: 34px;
   flex: 0 0 34px;
 }
@@ -407,6 +450,12 @@ h1 {
 
 .toolbar-group.toolbar-view {
   margin-left: 0;
+}
+
+.toolbar-group.toolbar-theme {
+  margin-left: auto;
+  padding-left: 0;
+  border-left: 0;
 }
 
 .toolbar-group-label {
@@ -465,13 +514,13 @@ h1 {
 
 .ghost-button:hover,
 .icon-button:hover {
-  background: #eef2f7;
+  background: var(--hover);
 }
 
 .primary-button {
   padding: 8px 14px;
   background: var(--ink);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .icon-button {
@@ -509,7 +558,7 @@ h1 {
   padding: 3px 6px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--input-bg);
   color: var(--ink);
 }
 
@@ -543,7 +592,7 @@ h1 {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: #ffffff;
+  background: var(--input-bg);
   color: var(--ink);
 }
 
@@ -624,7 +673,7 @@ h1 {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--editor-bg);
   color: var(--ink);
   font-size: 13px;
   line-height: 1.55;
@@ -653,7 +702,7 @@ h1 {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--editor-bg);
   color: var(--ink);
   font-size: 13px;
   font-weight: 400;
@@ -662,7 +711,7 @@ h1 {
 
 .json-editor .cm-editor.cm-focused {
   border-color: var(--blue);
-  outline: 3px solid rgb(37 99 235 / 14%);
+  outline: 3px solid var(--focus-ring);
 }
 
 .json-editor .cm-scroller {
@@ -703,12 +752,21 @@ h1 {
 
 .json-editor .cm-gutters {
   border-right: 1px solid var(--line);
-  background: #f8fafc;
+  background: var(--gutter-bg);
   color: var(--muted);
 }
 
+.json-editor .cm-activeLine {
+  background: var(--active-line-bg);
+}
+
+.json-editor .cm-activeLineGutter {
+  background: var(--active-line-gutter-bg);
+  color: var(--ink);
+}
+
 .json-editor .cm-editor.is-readonly {
-  background: #fbfcfe;
+  background: var(--editor-readonly-bg);
 }
 
 .json-editor .cm-editor.is-readonly .cm-cursorLayer {
@@ -730,7 +788,7 @@ h1 {
 .text-input input:focus,
 .field-inline input:focus {
   border-color: var(--blue);
-  outline: 3px solid rgb(37 99 235 / 14%);
+  outline: 3px solid var(--focus-ring);
 }
 
 .tool-footer {
@@ -837,7 +895,7 @@ h1 {
   min-height: 48px;
   padding: 10px 12px;
   border-top: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .query-row:first-child,

@@ -35,6 +35,14 @@ const toolSections = tools.reduce<Array<{ title: string; tools: typeof tools }>>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      try {
+        const storedTheme = localStorage.getItem("web-tools-theme");
+        document.documentElement.dataset.theme = storedTheme === "dark" ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
     <title>{pageTitle}</title>
   </head>
   <body>

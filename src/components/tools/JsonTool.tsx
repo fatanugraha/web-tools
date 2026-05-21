@@ -6,6 +6,8 @@ import {
   FileUp,
   Menu,
   Minimize2,
+  Moon,
+  Sun,
   WrapText
 } from "lucide-react";
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +24,9 @@ const sampleJson = JSON.stringify(
   null,
   2
 );
+const themeStorageKey = "web-tools-theme";
+
+type Theme = "light" | "dark";
 
 function getByteLength(value: string) {
   return new TextEncoder().encode(value).length;
@@ -60,8 +65,23 @@ export default function JsonTool({ title = "JSON Formatter" }: JsonToolProps) {
   const [error, setError] = useState("");
   const [isProcessing, setIsProcessing] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [theme, setTheme] = useState<Theme>("light");
+  const [isThemeReady, setIsThemeReady] = useState(false);
 
   const diagnostics = useMemo(() => lintJson(input), [input]);
+
+  useEffect(() => {
+    const currentTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    setTheme(currentTheme);
+    setIsThemeReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isThemeReady) return;
+
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(themeStorageKey, theme);
+  }, [theme, isThemeReady]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -176,6 +196,7 @@ export default function JsonTool({ title = "JSON Formatter" }: JsonToolProps) {
   const sharedEditorProps = {
     wrap: wrapText
   };
+  const nextTheme = theme === "dark" ? "light" : "dark";
 
   return (
     <div className="tool-panel json-tool-panel">
@@ -249,6 +270,22 @@ export default function JsonTool({ title = "JSON Formatter" }: JsonToolProps) {
             <WrapText size={16} aria-hidden="true" />
             Wrap
           </label>
+        </div>
+
+        <div className="toolbar-group toolbar-theme" aria-label="Theme controls">
+          <button
+            type="button"
+            className="icon-button theme-toggle"
+            title={`Switch to ${nextTheme} mode`}
+            aria-label={`Switch to ${nextTheme} mode`}
+            onClick={() => setTheme(nextTheme)}
+          >
+            {theme === "dark" ? (
+              <Sun size={15} aria-hidden="true" />
+            ) : (
+              <Moon size={15} aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
 

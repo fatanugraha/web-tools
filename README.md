@@ -20,7 +20,7 @@ Astro renders pages to static HTML by default. React is used only for tool surfa
 2. Create a page in `src/pages/<slug>.astro`.
 3. Add a React component in `src/components/tools/` when the tool needs interactivity.
 
-The production build lands in `dist/` and can be served as static files. The app is configured with Astro `base: "/tools"` so it can be published as a GitHub Pages project site at `https://<username>.github.io/tools/`.
+The production build lands in `dist/` and can be served as static files. The app is configured with Astro `base: "/web-tools"` so it can be published as a GitHub Pages project site at `https://<username>.github.io/web-tools/`.
 
 `npm run test` runs the Zig WASM JSON regression test and the Playwright browser tests.
 
