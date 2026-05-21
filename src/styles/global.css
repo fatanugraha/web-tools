@@ -20,6 +20,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   background: var(--bg);
   color: var(--ink);
@@ -87,22 +91,9 @@ textarea {
   box-shadow: none;
 }
 
-.sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .sidebar-search {
   display: grid;
   gap: 6px;
-}
-
-.sidebar-search span {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 800;
 }
 
 .sidebar-search input {

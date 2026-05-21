@@ -40,28 +40,10 @@ const toolSections = tools.reduce<Array<{ title: string; tools: typeof tools }>>
   <body>
     <div class="app-shell is-sidebar-collapsed" data-app-shell>
       <aside class="sidebar">
-        <div class="sidebar-header">
-          <a class="brand" href="/" aria-label="Dev Browser Tools home">
-            <span class="brand-mark" aria-hidden="true"></span>
-            <span class="brand-text">Dev Tools</span>
-          </a>
-
-          <button
-            class="sidebar-toggle"
-            type="button"
-            aria-label="Expand sidebar"
-            aria-expanded="false"
-            aria-controls="tool-navigation"
-            data-sidebar-toggle
-          >
-            <span class="sidebar-toggle-icon" aria-hidden="true"></span>
-          </button>
-        </div>
-
         <label class="sidebar-search">
-          <span>Search tools</span>
           <input
             type="search"
+            aria-label="Search tools"
             placeholder="Search tools"
             autocomplete="off"
             data-tool-search

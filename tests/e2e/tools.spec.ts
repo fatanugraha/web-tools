@@ -152,8 +152,12 @@ test("home page links to every tool", async ({ page }) => {
   await toolSearch.fill("json");
   await expect(page.getByText("formatter", { exact: true })).toBeVisible();
   await toolSearch.fill("missing");
+  await expect(page.getByRole("heading", { name: "json/", exact: true })).toBeHidden();
+  await expect(page.getByText("formatter", { exact: true })).toBeHidden();
   await expect(page.getByText("No tools found", { exact: true })).toBeVisible();
   await toolSearch.fill("");
+  await expect(page.getByRole("heading", { name: "json/", exact: true })).toBeVisible();
+  await expect(page.getByText("formatter", { exact: true })).toBeVisible();
 
   await expect(page.getByRole("link", { name: "JSON Formatter", exact: true })).toHaveAttribute(
     "href",

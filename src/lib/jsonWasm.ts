@@ -34,7 +34,8 @@ const decoder = new TextDecoder();
 let exportsPromise: Promise<JsonWasmExports> | null = null;
 
 async function instantiateJsonWasm() {
-  const source = "/wasm/json_tools.wasm";
+  const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const source = `${baseUrl}/wasm/json_tools.wasm`;
 
   if ("instantiateStreaming" in WebAssembly) {
     try {
