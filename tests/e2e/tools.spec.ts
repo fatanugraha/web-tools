@@ -70,41 +70,48 @@ test("stock average calculator updates weighted totals across buys", async ({ pa
 
   await replaceValue(page.getByLabel("Shares lot 1"), "100");
   await replaceValue(page.getByLabel("Buy price lot 1"), "10");
-  await replaceValue(page.getByLabel("Fee lot 1"), "0");
   await replaceValue(page.getByLabel("Shares lot 2"), "50");
   await replaceValue(page.getByLabel("Buy price lot 2"), "16");
-  await replaceValue(page.getByLabel("Fee lot 2"), "10");
 
   await expect(page.locator(".summary-item").filter({ hasText: "Total shares" })).toContainText(
     "150"
   );
-  await expect(page.locator(".summary-item").filter({ hasText: "Total cost" })).toContainText(
-    "$1,810.00"
+  await expect(page.locator(".summary-item").filter({ hasText: "Total cost basis" })).toContainText(
+    "$1,800.00"
   );
   await expect(page.locator(".summary-item").filter({ hasText: "Average price" })).toContainText(
-    "$12.07"
+    "$12.00"
   );
-  await expect(page.locator(".summary-item").filter({ hasText: "Total fees" })).toContainText(
-    "$10.00"
+
+  await expect(page.getByLabel("Cost basis lot 1")).toHaveValue("1000");
+  await expect(page.getByLabel("Cost basis lot 2")).toHaveValue("800");
+
+  await replaceValue(page.getByLabel("Cost basis lot 2"), "850");
+  await expect(page.getByLabel("Buy price lot 2")).toHaveValue("17");
+  await expect(page.locator(".summary-item").filter({ hasText: "Total cost basis" })).toContainText(
+    "$1,850.00"
+  );
+  await expect(page.locator(".summary-item").filter({ hasText: "Average price" })).toContainText(
+    "$12.33"
   );
 
   await page.getByRole("button", { name: "Add lot" }).click();
-  await replaceValue(page.getByLabel("Shares lot 3"), "25");
   await replaceValue(page.getByLabel("Buy price lot 3"), "8");
-  await replaceValue(page.getByLabel("Fee lot 3"), "0");
+  await replaceValue(page.getByLabel("Cost basis lot 3"), "200");
+  await expect(page.getByLabel("Shares lot 3")).toHaveValue("25");
 
   await expect(page.locator(".summary-item").filter({ hasText: "Total shares" })).toContainText(
     "175"
   );
   await expect(page.locator(".summary-item").filter({ hasText: "Average price" })).toContainText(
-    "$11.49"
+    "$11.71"
   );
 
   await page.getByRole("button", { name: "Remove lot 2" }).click();
   await expect(page.locator(".summary-item").filter({ hasText: "Total shares" })).toContainText(
     "125"
   );
-  await expect(page.locator(".summary-item").filter({ hasText: "Total cost" })).toContainText(
+  await expect(page.locator(".summary-item").filter({ hasText: "Total cost basis" })).toContainText(
     "$1,200.00"
   );
   await expect(page.locator(".summary-item").filter({ hasText: "Average price" })).toContainText(

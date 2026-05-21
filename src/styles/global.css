@@ -521,7 +521,7 @@ h1 {
 
 .stock-row {
   display: grid;
-  grid-template-columns: 56px minmax(120px, 1fr) minmax(130px, 1fr) minmax(100px, 0.7fr) minmax(120px, 0.9fr) 36px;
+  grid-template-columns: 56px minmax(120px, 1fr) minmax(130px, 1fr) minmax(130px, 1fr) 36px;
   gap: 10px;
   align-items: center;
   min-height: 62px;
@@ -583,7 +583,7 @@ h1 {
 }
 
 .summary-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #ffffff;

@@ -4,13 +4,14 @@ import { useMemo, useState } from "react";
 type Lot = {
   id: number;
   shares: string;
+  sharesLocked: boolean;
   price: string;
-  fee: string;
+  costBasis: string;
 };
 
 const defaultLots: Lot[] = [
-  { id: 1, shares: "10", price: "100", fee: "0" },
-  { id: 2, shares: "5", price: "120", fee: "0" }
+  { id: 1, shares: "10", sharesLocked: true, price: "100", costBasis: "1000" },
+  { id: 2, shares: "5", sharesLocked: true, price: "120", costBasis: "600" }
 ];
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -28,8 +29,18 @@ function parsePositive(value: string) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 }
 
+function formatInputNumber(value: number) {
+  if (!Number.isFinite(value)) return "";
+  return Number(value.toFixed(8)).toString();
+}
+
+function costBasisFor(shares: string, price: string) {
+  if (shares === "" || price === "") return "";
+  return formatInputNumber(parsePositive(shares) * parsePositive(price));
+}
+
 function makeLot(id: number): Lot {
-  return { id, shares: "", price: "", fee: "0" };
+  return { id, shares: "", sharesLocked: false, price: "", costBasis: "" };
 }
 
 export default function StockAverageTool() {
@@ -40,29 +51,75 @@ export default function StockAverageTool() {
     const rows = lots.map((lot) => {
       const shares = parsePositive(lot.shares);
       const price = parsePositive(lot.price);
-      const fee = parsePositive(lot.fee);
-      const cost = shares * price + fee;
+      const cost = parsePositive(lot.costBasis);
 
-      return { shares, price, fee, cost };
+      return { shares, price, cost };
     });
 
     const totalShares = rows.reduce((sum, row) => sum + row.shares, 0);
     const totalCost = rows.reduce((sum, row) => sum + row.cost, 0);
-    const totalFees = rows.reduce((sum, row) => sum + row.fee, 0);
 
     return {
       rows,
       totalShares,
       totalCost,
-      totalFees,
       averagePrice: totalShares > 0 ? totalCost / totalShares : 0
     };
   }, [lots]);
 
-  function updateLot(id: number, field: keyof Omit<Lot, "id">, value: string) {
-    setLots((current) =>
-      current.map((lot) => (lot.id === id ? { ...lot, [field]: value } : lot))
-    );
+  function updateShares(id: number, shares: string) {
+    setLots((current) => current.map((lot) => {
+      if (lot.id !== id) return lot;
+      return {
+        ...lot,
+        shares,
+        sharesLocked: shares !== "",
+        costBasis: costBasisFor(shares, lot.price)
+      };
+    }));
+  }
+
+  function updatePrice(id: number, price: string) {
+    setLots((current) => current.map((lot) => {
+      if (lot.id !== id) return lot;
+
+      if (!lot.sharesLocked && lot.costBasis !== "" && parsePositive(price) > 0) {
+        return {
+          ...lot,
+          price,
+          shares: formatInputNumber(parsePositive(lot.costBasis) / parsePositive(price))
+        };
+      }
+
+      return { ...lot, price, costBasis: costBasisFor(lot.shares, price) };
+    }));
+  }
+
+  function updateCostBasis(id: number, costBasis: string) {
+    setLots((current) => current.map((lot) => {
+      if (lot.id !== id) return lot;
+
+      const shares = parsePositive(lot.shares);
+      const price = parsePositive(lot.price);
+
+      if (!lot.sharesLocked && price > 0) {
+        return {
+          ...lot,
+          costBasis,
+          shares: formatInputNumber(parsePositive(costBasis) / price)
+        };
+      }
+
+      if (shares > 0) {
+        return {
+          ...lot,
+          costBasis,
+          price: formatInputNumber(parsePositive(costBasis) / shares)
+        };
+      }
+
+      return { ...lot, costBasis };
+    }));
   }
 
   function addLot() {
@@ -99,8 +156,7 @@ export default function StockAverageTool() {
           <span>Lot</span>
           <span>Shares</span>
           <span>Buy price</span>
-          <span>Fee</span>
-          <span>Lot cost</span>
+          <span>Cost basis</span>
           <span></span>
         </div>
 
@@ -115,7 +171,7 @@ export default function StockAverageTool() {
                 min="0"
                 type="number"
                 value={lot.shares}
-                onChange={(event) => updateLot(lot.id, "shares", event.target.value)}
+                onChange={(event) => updateShares(lot.id, event.target.value)}
               />
             </label>
             <label>
@@ -126,21 +182,20 @@ export default function StockAverageTool() {
                 min="0"
                 type="number"
                 value={lot.price}
-                onChange={(event) => updateLot(lot.id, "price", event.target.value)}
+                onChange={(event) => updatePrice(lot.id, event.target.value)}
               />
             </label>
             <label>
-              <span>Fee lot {index + 1}</span>
+              <span>Cost basis lot {index + 1}</span>
               <input
-                aria-label={`Fee lot ${index + 1}`}
+                aria-label={`Cost basis lot ${index + 1}`}
                 inputMode="decimal"
                 min="0"
                 type="number"
-                value={lot.fee}
-                onChange={(event) => updateLot(lot.id, "fee", event.target.value)}
+                value={lot.costBasis}
+                onChange={(event) => updateCostBasis(lot.id, event.target.value)}
               />
             </label>
-            <code>{currency.format(totals.rows[index]?.cost ?? 0)}</code>
             <button
               type="button"
               className="icon-button"
@@ -161,16 +216,12 @@ export default function StockAverageTool() {
           <strong>{quantity.format(totals.totalShares)}</strong>
         </div>
         <div className="summary-item">
-          <span>Total cost</span>
+          <span>Total cost basis</span>
           <strong>{currency.format(totals.totalCost)}</strong>
         </div>
         <div className="summary-item">
           <span>Average price</span>
           <strong>{currency.format(totals.averagePrice)}</strong>
-        </div>
-        <div className="summary-item">
-          <span>Total fees</span>
-          <strong>{currency.format(totals.totalFees)}</strong>
         </div>
       </section>
 
