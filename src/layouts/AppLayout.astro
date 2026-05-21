@@ -27,21 +27,36 @@ const pageTitle =
     <title>{pageTitle}</title>
   </head>
   <body>
-    <div class="app-shell">
+    <div class="app-shell is-sidebar-collapsed" data-app-shell>
       <aside class="sidebar">
-        <a class="brand" href="/" aria-label="Dev Browser Tools home">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span>Dev Tools</span>
-        </a>
+        <div class="sidebar-header">
+          <a class="brand" href="/" aria-label="Dev Browser Tools home">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text">Dev Tools</span>
+          </a>
 
-        <nav class="tool-nav" aria-label="Tools">
+          <button
+            class="sidebar-toggle"
+            type="button"
+            aria-label="Expand sidebar"
+            aria-expanded="false"
+            aria-controls="tool-navigation"
+            data-sidebar-toggle
+          >
+            <span class="sidebar-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <nav class="tool-nav" id="tool-navigation" aria-label="Tools">
           {tools.map((tool) => (
             <a
               class:list={["nav-link", active === tool.slug && "is-active"]}
               href={tool.path}
+              aria-label={tool.title}
+              title={tool.title}
             >
               <span class:list={["nav-dot", `is-${tool.accent}`]} aria-hidden="true"></span>
-              <span>{tool.title}</span>
+              <span class="nav-label">{tool.title}</span>
             </a>
           ))}
         </nav>
@@ -51,5 +66,20 @@ const pageTitle =
         <slot />
       </main>
     </div>
+
+    <script is:inline>
+      const shell = document.querySelector("[data-app-shell]");
+      const toggle = document.querySelector("[data-sidebar-toggle]");
+
+      function setSidebarCollapsed(isCollapsed) {
+        shell?.classList.toggle("is-sidebar-collapsed", isCollapsed);
+        toggle?.setAttribute("aria-expanded", String(!isCollapsed));
+        toggle?.setAttribute("aria-label", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
+      }
+
+      toggle?.addEventListener("click", () => {
+        setSidebarCollapsed(!shell?.classList.contains("is-sidebar-collapsed"));
+      });
+    </script>
   </body>
 </html>

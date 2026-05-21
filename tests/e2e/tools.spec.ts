@@ -40,6 +40,26 @@ async function firstLineMetrics(page: Page, label: "Input" | "Output") {
     });
 }
 
+async function editorScrollMetrics(page: Page, label: "Input" | "Output") {
+  return editorField(page, label)
+    .locator(".cm-scroller")
+    .evaluate((scroller) => ({
+      clientHeight: scroller.clientHeight,
+      scrollHeight: scroller.scrollHeight
+    }));
+}
+
+async function pageVerticalOverflow(page: Page) {
+  return page.evaluate(() => {
+    const scrollHeight = Math.max(
+      document.documentElement.scrollHeight,
+      document.body.scrollHeight
+    );
+
+    return scrollHeight - window.innerHeight;
+  });
+}
+
 async function replaceValue(locator: Locator, value: string) {
   const isFormControl = await locator.evaluate(
     (element) => element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
@@ -68,6 +88,16 @@ test("home page links to every tool", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Dev Tools" })).toBeVisible();
+  await expect(page.locator(".app-shell")).toHaveClass(/is-sidebar-collapsed/);
+
+  const sidebarToggle = page.getByRole("button", { name: "Expand sidebar" });
+  await expect(sidebarToggle).toHaveAttribute("aria-expanded", "false");
+  await sidebarToggle.click();
+  await expect(page.locator(".app-shell")).not.toHaveClass(/is-sidebar-collapsed/);
+  await expect(page.getByRole("button", { name: "Collapse sidebar" })).toHaveAttribute(
+    "aria-expanded",
+    "true"
+  );
 
   await expect(page.getByRole("link", { name: "JSON Formatter", exact: true })).toHaveAttribute(
     "href",
@@ -90,6 +120,9 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
 
   await page.goto("/tools/json/");
   await expect(page.getByRole("heading", { name: "JSON Formatter" })).toBeVisible();
+  await expect(page.getByText(/chars$/)).toHaveCount(0);
+  await expect(page.getByText(/\d+ lines$/)).toBeVisible();
+  await expect(page.getByText(/\d+ bytes$/)).toBeVisible();
 
   const inputArea = jsonInputEditor(page);
   const sortKeysToggle = page.getByLabel("Sort keys");
@@ -149,6 +182,35 @@ test("JSON tool formats and minifies with Zig WASM while preserving large number
   await replaceValue(inputArea, '{foo: 1, "bar":,}');
   await expect(page.locator(".status.is-error")).toContainText("6 JSON issues");
   await expect(page.locator(".json-editor .cm-lintRange-error")).toHaveCount(5);
+});
+
+test("JSON page keeps long documents inside editor scroll areas", async ({ page }) => {
+  const input = JSON.stringify(
+    {
+      items: Array.from({ length: 180 }, (_, index) => ({
+        index,
+        value: `entry-${index}`
+      }))
+    },
+    null,
+    2
+  );
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/tools/json/");
+
+  await pasteValue(page, jsonInputEditor(page), input);
+  await expect(page.getByText("Valid JSON", { exact: true })).toBeVisible();
+
+  await expect.poll(() => pageVerticalOverflow(page)).toBeLessThanOrEqual(1);
+  await expect.poll(async () => {
+    const metrics = await editorScrollMetrics(page, "Input");
+    return metrics.scrollHeight - metrics.clientHeight;
+  }).toBeGreaterThan(100);
+  await expect.poll(async () => {
+    const metrics = await editorScrollMetrics(page, "Output");
+    return metrics.scrollHeight - metrics.clientHeight;
+  }).toBeGreaterThan(100);
 });
 
 test("JSON word wrap changes actual editor layout for input and output", async ({ page }) => {
@@ -221,6 +283,7 @@ test("JSON editor tab reindents selected lines by JSON hierarchy", async ({ page
 test("stock average calculator updates weighted totals across buys", async ({ page }) => {
   await page.goto("/tools/stock-average/");
   await expect(page.getByRole("heading", { name: "Stock Average Price" })).toBeVisible();
+  await expect(page.locator(".tool-panel")).toHaveAttribute("data-tool-ready", "true");
 
   await replaceValue(page.getByLabel("Shares lot 1"), "100");
   await replaceValue(page.getByLabel("Buy price lot 1"), "10");

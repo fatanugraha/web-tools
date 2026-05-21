@@ -1,5 +1,5 @@
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Lot = {
   id: number;
@@ -46,6 +46,11 @@ function makeLot(id: number): Lot {
 export default function StockAverageTool() {
   const [lots, setLots] = useState(defaultLots);
   const [nextId, setNextId] = useState(3);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   const totals = useMemo(() => {
     const rows = lots.map((lot) => {
@@ -139,7 +144,7 @@ export default function StockAverageTool() {
   }
 
   return (
-    <div className="tool-panel">
+    <div className="tool-panel" data-tool-ready={isHydrated ? "true" : "false"}>
       <div className="toolbar" aria-label="Stock calculator controls">
         <button type="button" className="ghost-button" onClick={addLot}>
           <Plus size={16} aria-hidden="true" />

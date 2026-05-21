@@ -68,7 +68,6 @@ export default function JsonTool() {
 
   const stats = useMemo(
     () => ({
-      chars: input.length,
       lines: input ? input.split(/\r\n|\r|\n/).length : 0,
       bytes: getByteLength(input)
     }),
@@ -86,7 +85,6 @@ export default function JsonTool() {
     <div className="tool-panel json-tool-panel">
       <div className="toolbar" aria-label="JSON controls">
         <div className="toolbar-group" aria-label="Output mode controls">
-          <span className="toolbar-group-label">Mode</span>
           <div className="segmented" aria-label="Output mode">
             <button
               type="button"
@@ -149,7 +147,6 @@ export default function JsonTool() {
           <div className="editor-field-header">
             <span>Input</span>
             <div className="stats" aria-label="Input stats and validation">
-              <span>{stats.chars} chars</span>
               <span>{stats.lines} lines</span>
               <span>{stats.bytes} bytes</span>
               <span className={error ? "status status-pill is-error" : "status status-pill"}>
